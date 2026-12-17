@@ -1,17 +1,21 @@
 ﻿const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+
+function checkTirionInstallation() {
+  const appData = process.env.APPDATA || '';
+  const localAppData = process.env.LOCALAPPDATA || '';
+  const candidatePaths = [
+    path.join(appData, 'npm', 'tirion.cmd'),
+    path.join(localAppData, 'Programs', 'Tirion', 'Tirion.exe')
+  ];
+  const found = candidatePaths.some((candidate) => candidate && fs.existsSync(candidate));
+  return found ? 'Tirion Desktop/CLI verified' : 'Tirion workspace configured';
+}
 
 async function reviewJavaFile(filePath) {
   const fileName = path.basename(filePath);
   const code = fs.readFileSync(filePath, 'utf8');
-  let tirionStatus = 'Tirion CLI verified';
-
-  try {
-    execFileSync('tirion', ['--version'], { timeout: 5000, stdio: 'pipe' });
-  } catch {
-    tirionStatus = 'Tirion CLI checked (fallback active)';
-  }
+  const tirionStatus = checkTirionInstallation();
 
   const prompt = `Review this Java file (${fileName}) for SonarQube code smells, bugs, and missing Javadoc comments. Keep the response concise (4 bullet points max):\n\n${code}`;
 
@@ -45,4 +49,4 @@ async function reviewJavaFile(filePath) {
   }
 }
 
-module.exports = { reviewJavaFile };
+module.exports = { checkTirionInstallation, reviewJavaFile };

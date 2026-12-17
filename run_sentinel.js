@@ -10,6 +10,14 @@ const REPORT_PATH = path.join(__dirname, 'morning_report.md');
 const LOG_PATH = path.join(__dirname, 'night_audit.log');
 const CYCLE_INTERVAL_MS = 10 * 60 * 1000;
 
+let isRunning = true;
+
+process.on('SIGINT', () => {
+  isRunning = false;
+  appendLog(LOG_PATH, 'Shutdown signal received. Exiting gracefully.');
+  process.exit(0);
+});
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -19,6 +27,9 @@ async function runSingleCycle() {
   appendLog(LOG_PATH, `Cycle ${scan.cycleCount}: ScannerAgent found ${scan.pendingFiles.length} pending Java file(s).`);
 
   for (const filePath of scan.pendingFiles) {
+    if (!isRunning) {
+      break;
+    }
     const fileName = path.basename(filePath);
     appendLog(LOG_PATH, `Cycle ${scan.cycleCount}: Handing ${fileName} to ReviewerAgent...`);
     const review = await reviewJavaFile(filePath);
@@ -36,10 +47,12 @@ async function runSingleCycle() {
 
 async function main() {
   appendLog(LOG_PATH, 'Java Hygiene Sentinel started (3-Agent Omega + Tirion + Ollama Crew).');
-  while (true) {
+  while (isRunning) {
     await runSingleCycle();
-    appendLog(LOG_PATH, 'Waiting 10 minutes before next scheduled hygiene cycle...');
-    await sleep(CYCLE_INTERVAL_MS);
+    if (isRunning) {
+      appendLog(LOG_PATH, 'Waiting 10 minutes before next scheduled hygiene cycle...');
+      await sleep(CYCLE_INTERVAL_MS);
+    }
   }
 }
 
