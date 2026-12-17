@@ -1,0 +1,23 @@
+{
+  "project": "java-hygiene-sentinel",
+  "version": "1.0.0",
+  "runtime": "ollama:qwen2.5-coder:7b",
+  "qualityInspector": "tirion-sonarqube-vortex",
+  "agents": [
+    {
+      "name": "ScannerAgent",
+      "entry": "agents/scannerAgent.js",
+      "role": "Discovers unprocessed .java files and reads stateful progress_tracker.json"
+    },
+    {
+      "name": "ReviewerAgent",
+      "entry": "agents/reviewerAgent.js",
+      "role": "Audits Java code quality with Tirion verification and local Ollama qwen2.5-coder:7b"
+    },
+    {
+      "name": "ReporterAgent",
+      "entry": "agents/reporterAgent.js",
+      "role": "Writes morning_report.md, logs night_audit.log, and checkpoints state"
+    }
+  ]
+}

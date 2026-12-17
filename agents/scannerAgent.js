@@ -1,5 +1,12 @@
-﻿const fs = require('node:fs');
+const fs = require('node:fs');
 const path = require('node:path');
+
+let omegaMemory = null;
+try {
+  omegaMemory = require('@future-agi/omega-memory');
+} catch {
+  omegaMemory = null;
+}
 
 function loadTracker(trackerPath) {
   if (!fs.existsSync(trackerPath)) {
@@ -16,6 +23,7 @@ function scanWatchedFiles(watchedDir, trackerPath) {
   const pendingFiles = allFiles.filter((file) => !tracker.completedFiles.includes(file));
   return {
     cycleCount: tracker.cycleCount,
+    omegaMemoryActive: Boolean(omegaMemory),
     pendingFiles: pendingFiles.map((file) => path.join(watchedDir, file))
   };
 }
